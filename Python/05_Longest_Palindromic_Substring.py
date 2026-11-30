@@ -1,7 +1,7 @@
 # URL: https://leetcode.com/problems/longest-palindromic-substring/description/
 
 
-# Brute Force Technique:
+# Brute Force Technique: O(n^3)
 
 class Solution:
     def longestPalindrome(self, s: str) -> str:
@@ -16,7 +16,7 @@ class Solution:
         return max_str
 
 
-# Expansion Technique:
+# Expand Around Center: O(n^2)
 
 class Solution:
     def longestPalindrome(self, s: str) -> str:
@@ -28,14 +28,10 @@ class Solution:
         for i in range(len(s)):
             odd = expand(i, i)
             even = expand(i, i+1)
-
-            if len(odd) > len(max_str):
-                max_str = odd
-            if len(even) > len(max_str):
-                max_str = even
+            max_str = max(max_str, odd, even, key=len)
         return max_str
         
-# Dynamic Programming Approach:
+# Dynamic Programming Approach: O(n^2)
 
 class Solution:
     def longestPalindrome(self, s: str) -> str:
@@ -55,4 +51,21 @@ class Solution:
         
         
         
-# Manacher Algorithm:
+# Manacher Algorithm: O(n)
+
+class Solution:
+    def longestPalindrome(self, s: str) -> str:
+        t = '#' + '#'.join(s) + '#'
+        radius = [0]*len(t)
+        center=right=best_center=0
+        for i in range(len(t)):
+            if i<right:
+                radius[i] = min(right-i, radius[2*center-i])
+            while (i-radius[i]-1>=0) and (i+radius[i]+1<len(t)) and (t[i-radius[i]-1]==t[i+radius[i]+1]):
+                radius[i]+=1
+            if i+radius[i] > right:
+                center, right = i, i+radius[i]
+            if radius[i] > radius[best_center]:
+                best_center=i
+        r = radius[best_center]
+        return t[best_center-r : best_center+r+1].replace('#', '')
